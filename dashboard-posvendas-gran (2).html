@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pós-Vendas | Gran - Painel Executivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f0;
+  --panel:#ffffff;
+  --ink:#0d134c;
+  --ink-2:#1a2370;
+  --muted:#6b7085;
+  --line:#e6e4db;
+  --line-strong:#d6d3c6;
+  --teal:#137d82;
+  --teal-soft:#bff8e0;
+  --green:#38785d;
+  --lime:#caff39;
+  --lime-soft:#deff85;
+  --red:#dd303e;
+  --red-soft:#f7c7be;
+  --pink:#F255CE;
+  --pink-soft:#fec1ed;
+  --olive:#45572e;
+  --moss:#6ca30b;
+  --sky:#84bbc4;
+  --sand:#ab6d61;
+  --font-display:'Fraunces',Georgia,serif;
+  --font-body:'Inter Tight',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+
+/* === HEADER === */
+.header{
+  background:var(--ink);
+  color:#fff;
+  padding:18px 32px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:3px solid var(--lime);
+  position:sticky;top:0;z-index:100;
+}
+.header-left{display:flex;align-items:baseline;gap:18px}
+.brand-mark{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:22px;
+  letter-spacing:-0.02em;
+  font-style:italic;
+}
+.brand-mark::after{content:'';display:inline-block;width:6px;height:6px;background:var(--lime);border-radius:50%;margin-left:10px;vertical-align:middle}
+.brand-title{
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:#bff8e0;
+  padding-left:18px;
+  border-left:1px solid rgba(255,255,255,0.2);
+}
+.header-right{display:flex;align-items:center;gap:20px}
+.last-update{
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:rgba(255,255,255,0.7);
+  letter-spacing:0.05em;
+}
+.last-update span{color:#fff}
+.refresh-btn{
+  background:var(--lime);
+  color:var(--ink);
+  border:none;
+  padding:10px 20px;
+  font-family:var(--font-body);
+  font-weight:600;
+  font-size:12px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  transition:all 0.2s;
+}
+.refresh-btn:hover{background:#deff85;transform:translateY(-1px)}
+.refresh-btn:disabled{opacity:0.5;cursor:wait}
+.refresh-btn svg{width:14px;height:14px}
+.refresh-btn.loading svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* === TABS === */
+.tabs{
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+  padding:0 32px;
+  display:flex;
+  gap:4px;
+}
+.tab{
+  padding:14px 22px;
+  font-size:13px;
+  font-weight:500;
+  color:var(--muted);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all 0.2s;
+  letter-spacing:0.02em;
+  position:relative;
+}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+.tab.disabled{color:#bab7a8;cursor:not-allowed;font-style:italic}
+.tab.disabled:hover{color:#bab7a8}
+.tab-badge{
+  font-family:var(--font-mono);
+  font-size:9px;
+  background:var(--line);
+  color:var(--muted);
+  padding:2px 6px;
+  border-radius:3px;
+  margin-left:6px;
+  letter-spacing:0.05em;
+  vertical-align:1px;
+}
+
+/* === MAIN === */
+.main{padding:32px;max-width:1600px;margin:0 auto}
+.view{display:none}
+.view.active{display:block;animation:fadeIn 0.3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* === SECTION HEADERS === */
+.section-head{margin-bottom:18px;display:flex;align-items:baseline;justify-content:space-between}
+.section-title{
+  font-family:var(--font-display);
+  font-weight:500;
+  font-size:28px;
+  letter-spacing:-0.025em;
+  color:var(--ink);
+}
+.section-title i{font-style:italic;font-weight:400;color:var(--teal)}
+.section-sub{font-size:12px;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase}
+
+/* === KPI GRID === */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:14px;
+  margin-bottom:28px;
+}
+.kpi{
+  background:var(--panel);
+  padding:20px;
+  border:1px solid var(--line);
+  position:relative;
+  overflow:hidden;
+  transition:border-color 0.2s;
+}
+.kpi:hover{border-color:var(--line-strong)}
+.kpi::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;
+  width:3px;height:100%;
+  background:var(--accent,var(--teal));
+}
+.kpi-label{
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+.kpi-value{
+  font-family:var(--font-display);
+  font-weight:500;
+  font-size:32px;
+  line-height:1;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  margin-bottom:6px;
+}
+.kpi-value.small{font-size:22px}
+.kpi-value .unit{font-size:14px;color:var(--muted);font-weight:400;margin-left:2px}
+.kpi-detail{font-size:11px;color:var(--muted);font-family:var(--font-mono);letter-spacing:0.02em}
+.kpi-detail .sep{margin:0 6px;color:var(--line-strong)}
+.kpi-trend{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  font-size:10px;
+  font-weight:600;
+  font-family:var(--font-mono);
+  padding:2px 6px;
+  border-radius:2px;
+  margin-top:8px;
+}
+.kpi-trend.up{background:var(--teal-soft);color:var(--green)}
+.kpi-trend.down{background:var(--red-soft);color:var(--red)}
+.kpi-trend.neutral{background:#f0eee5;color:var(--muted)}
+
+/* === PANEL === */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:24px;
+  margin-bottom:24px;
+}
+.panel-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  margin-bottom:20px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--line);
+}
+.panel-title{
+  font-family:var(--font-display);
+  font-weight:500;
+  font-size:19px;
+  letter-spacing:-0.015em;
+}
+.panel-title i{font-style:italic;font-weight:400;color:var(--muted)}
+.panel-meta{font-size:11px;color:var(--muted);letter-spacing:0.03em}
+
+/* === CHART GRID === */
+.chart-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:24px}
+.chart-wrap{background:var(--panel);border:1px solid var(--line);padding:22px;min-height:320px}
+.chart-canvas-wrap{position:relative;height:260px}
+
+/* === ALERTS === */
+.alerts{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:3px solid var(--red);
+  padding:18px 22px;
+  margin-bottom:24px;
+}
+.alerts-head{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--red);
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.alerts-head::before{content:'';width:6px;height:6px;background:var(--red);border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.alerts-list{display:flex;flex-direction:column;gap:8px}
+.alert-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 14px;
+  background:#fff8f6;
+  border-radius:2px;
+  font-size:13px;
+}
+.alert-item strong{font-weight:600}
+.alert-item .alert-val{font-family:var(--font-mono);font-weight:600;color:var(--red)}
+.alerts-empty{font-size:13px;color:var(--muted);font-style:italic}
+
+/* === RETENÇÃO BU SWITCHER === */
+.bu-switcher{
+  display:inline-flex;
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:3px;
+  gap:2px;
+}
+.bu-btn{
+  padding:8px 18px;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:0.05em;
+  text-transform:uppercase;
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  color:var(--muted);
+  transition:all 0.2s;
+  font-family:var(--font-body);
+}
+.bu-btn.active{background:var(--ink);color:#fff}
+.bu-btn:hover:not(.active){color:var(--ink)}
+
+/* === COORD CARDS === */
+.coord-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:24px}
+.coord-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:18px 20px;
+  position:relative;
+}
+.coord-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:2px;
+  background:var(--coord-color,var(--teal));
+}
+.coord-name{font-family:var(--font-display);font-size:17px;font-weight:500;margin-bottom:4px}
+.coord-role{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.coord-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.coord-stat{}
+.coord-stat-label{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.coord-stat-value{font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--ink)}
+
+/* === TABLE === */
+.table-wrap{background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.table-ctrl{
+  padding:16px 22px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.table-search{
+  background:transparent;
+  border:1px solid var(--line);
+  padding:8px 12px;
+  font-family:var(--font-body);
+  font-size:13px;
+  color:var(--ink);
+  width:260px;
+  outline:none;
+  transition:border-color 0.2s;
+}
+.table-search:focus{border-color:var(--ink)}
+.table-filters{display:flex;gap:8px;align-items:center}
+.filter-label{font-size:11px;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase}
+.filter-pill{
+  padding:6px 12px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  font-size:11px;
+  font-weight:500;
+  cursor:pointer;
+  color:var(--muted);
+  transition:all 0.15s;
+  font-family:var(--font-body);
+}
+.filter-pill:hover{color:var(--ink);border-color:var(--line-strong)}
+.filter-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table thead th{
+  background:#faf9f4;
+  padding:12px 14px;
+  text-align:left;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--muted);
+  border-bottom:1px solid var(--line);
+  white-space:nowrap;
+  cursor:pointer;
+  user-select:none;
+  position:sticky;top:0;
+}
+.data-table thead th:hover{color:var(--ink)}
+.data-table thead th.sorted::after{content:' ↓';color:var(--ink)}
+.data-table thead th.sorted-asc::after{content:' ↑';color:var(--ink)}
+.data-table thead th.num{text-align:right}
+.data-table tbody td{
+  padding:11px 14px;
+  border-bottom:1px solid #f0eee5;
+  color:var(--ink);
+}
+.data-table tbody td.num{text-align:right;font-family:var(--font-mono);font-size:12px}
+.data-table tbody tr:hover{background:#faf9f4}
+.data-table .consultor-name{font-weight:500;color:var(--ink)}
+.data-table .coord-tag{
+  display:inline-block;
+  font-size:10px;
+  padding:2px 8px;
+  background:#f0eee5;
+  color:var(--muted);
+  border-radius:10px;
+  letter-spacing:0.03em;
+  font-weight:500;
+}
+
+/* === BADGES DE PERFORMANCE === */
+.perf{
+  display:inline-block;
+  padding:3px 9px;
+  border-radius:2px;
+  font-family:var(--font-mono);
+  font-weight:600;
+  font-size:11px;
+  min-width:62px;
+  text-align:center;
+}
+.perf.good{background:var(--teal-soft);color:var(--green)}
+.perf.warn{background:#fff3c4;color:#8a6d00}
+.perf.bad{background:var(--red-soft);color:var(--red)}
+.perf.neutral{background:#f0eee5;color:var(--muted)}
+
+/* === LOADING STATE === */
+.loading-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(246,245,240,0.85);
+  backdrop-filter:blur(3px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+}
+.loading-overlay.active{display:flex}
+.loader{
+  width:40px;height:40px;
+  border:3px solid var(--line);
+  border-top-color:var(--ink);
+  border-radius:50%;
+  animation:spin 0.8s linear infinite;
+}
+.loader-text{
+  margin-top:14px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* === EMPTY/ERROR STATES === */
+.state-msg{
+  padding:40px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+.state-msg.error{color:var(--red)}
+
+/* === FOOTER === */
+.footer{
+  padding:24px 32px;
+  text-align:center;
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  border-top:1px solid var(--line);
+  margin-top:40px;
+}
+
+/* === RESPONSIVE === */
+@media (max-width:1200px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .chart-grid{grid-template-columns:1fr}
+}
+@media (max-width:768px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .main{padding:18px}
+  .header{padding:14px 18px}
+  .tabs{padding:0 18px;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="brand-mark">Pós-Vendas</div>
+    <div class="brand-title">Gran · Painel Executivo</div>
+  </div>
+  <div class="header-right">
+    <div class="last-update">
+      Última atualização: <span id="lastUpdate">—</span>
+    </div>
+    <button class="refresh-btn" id="refreshBtn" onclick="loadAllData()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+      Atualizar dados
+    </button>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <div class="tab active" data-view="resumo">Resumo Executivo</div>
+  <div class="tab" data-view="retencao">Retenção</div>
+  <div class="tab disabled" title="Disponível na Fase 2">Renovação <span class="tab-badge">F2</span></div>
+  <div class="tab disabled" title="Disponível na Fase 2">Rematrícula <span class="tab-badge">F2</span></div>
+  <div class="tab disabled" title="Disponível na Fase 2">Regularização <span class="tab-badge">F2</span></div>
+  <div class="tab disabled" title="Disponível na Fase 2">Backoffice <span class="tab-badge">F2</span></div>
+</nav>
+
+<main class="main">
+
+  <!-- VIEW: RESUMO -->
+  <section class="view active" id="view-resumo">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title">Visão <i>consolidada</i> das operações</h1>
+      </div>
+      <div class="section-sub">Indicadores executivos · Fase 1</div>
+    </div>
+
+    <!-- KPIs principais -->
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi" style="--accent:var(--teal)">
+        <div class="kpi-label">Retenção · CP</div>
+        <div class="kpi-value" id="kpi-ret-cp">—<span class="unit">%</span></div>
+        <div class="kpi-detail" id="kpi-ret-cp-detail">aguardando dados</div>
+      </div>
+      <div class="kpi" style="--accent:var(--green)">
+        <div class="kpi-label">Retenção · ES</div>
+        <div class="kpi-value" id="kpi-ret-es">—<span class="unit">%</span></div>
+        <div class="kpi-detail" id="kpi-ret-es-detail">aguardando dados</div>
+      </div>
+      <div class="kpi" style="--accent:var(--pink)">
+        <div class="kpi-label">Renovação · Atingim.</div>
+        <div class="kpi-value" id="kpi-ren">—<span class="unit">%</span></div>
+        <div class="kpi-detail" id="kpi-ren-detail">aguardando dados</div>
+      </div>
+      <div class="kpi" style="--accent:var(--moss)">
+        <div class="kpi-label">Rematrícula · Atingim.</div>
+        <div class="kpi-value" id="kpi-rem">—<span class="unit">%</span></div>
+        <div class="kpi-detail" id="kpi-rem-detail">aguardando dados</div>
+      </div>
+      <div class="kpi" style="--accent:var(--sand)">
+        <div class="kpi-label">Regularização · Receita</div>
+        <div class="kpi-value small" id="kpi-reg">R$ —</div>
+        <div class="kpi-detail" id="kpi-reg-detail">aguardando dados</div>
+      </div>
+      <div class="kpi" style="--accent:var(--olive)">
+        <div class="kpi-label">Backoffice · Backlog</div>
+        <div class="kpi-value" id="kpi-bkf">—</div>
+        <div class="kpi-detail" id="kpi-bkf-detail">aguardando dados</div>
+      </div>
+    </div>
+
+    <!-- ALERTAS -->
+    <div class="alerts" id="alertsBox">
+      <div class="alerts-head">Pontos de atenção · Tendência abaixo de 90%</div>
+      <div class="alerts-list" id="alertsList">
+        <div class="alerts-empty">Carregando indicadores...</div>
+      </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="chart-grid">
+      <div class="chart-wrap">
+        <div class="panel-head" style="border:0;padding:0;margin-bottom:16px">
+          <div class="panel-title">Atingimento por <i>operação</i></div>
+          <div class="panel-meta">% real vs tendência</div>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartAtingimento"></canvas></div>
+      </div>
+      <div class="chart-wrap">
+        <div class="panel-head" style="border:0;padding:0;margin-bottom:16px">
+          <div class="panel-title">Composição da <i>receita</i></div>
+          <div class="panel-meta">Abril/26 · R$ realizados</div>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartReceita"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: RETENÇÃO -->
+  <section class="view" id="view-retencao">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title">Retenção · <i>gestão</i> operacional</h1>
+      </div>
+      <div class="bu-switcher">
+        <button class="bu-btn active" data-bu="CP">Preparatório</button>
+        <button class="bu-btn" data-bu="ES">Ensino Superior</button>
+      </div>
+    </div>
+
+    <!-- KPIs retenção -->
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="kpi" style="--accent:var(--teal)">
+        <div class="kpi-label">Taxa de retenção</div>
+        <div class="kpi-value" id="ret-taxa">—<span class="unit">%</span></div>
+        <div class="kpi-detail">realizado no mês</div>
+      </div>
+      <div class="kpi" style="--accent:var(--ink)">
+        <div class="kpi-label">Contratos retidos</div>
+        <div class="kpi-value" id="ret-retidos">—</div>
+        <div class="kpi-detail" id="ret-retidos-detail">meta: —</div>
+      </div>
+      <div class="kpi" style="--accent:var(--moss)">
+        <div class="kpi-label">Atingimento meta</div>
+        <div class="kpi-value" id="ret-ating">—<span class="unit">%</span></div>
+        <div class="kpi-detail" id="ret-ating-detail">tendência: —%</div>
+      </div>
+      <div class="kpi" style="--accent:var(--red)">
+        <div class="kpi-label">Cancelamentos</div>
+        <div class="kpi-value" id="ret-canc">—</div>
+        <div class="kpi-detail" id="ret-canc-detail">limite: —</div>
+      </div>
+      <div class="kpi" style="--accent:var(--sand)">
+        <div class="kpi-label">Total atendimentos</div>
+        <div class="kpi-value" id="ret-atend">—</div>
+        <div class="kpi-detail" id="ret-atend-detail">resolub.: —%</div>
+      </div>
+    </div>
+
+    <!-- CARDS por coordenador -->
+    <div class="panel-head" style="padding:0;border:0;margin:10px 0 16px">
+      <div class="panel-title">Performance por <i>coordenação</i></div>
+      <div class="panel-meta">Indicadores consolidados por supervisor</div>
+    </div>
+    <div class="coord-grid" id="coordGrid"></div>
+
+    <!-- Tabela de consultores -->
+    <div class="panel-head" style="padding:0;border:0;margin:10px 0 16px">
+      <div class="panel-title">Ranking de <i>consultores</i></div>
+      <div class="panel-meta">Clique nos cabeçalhos para ordenar</div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-ctrl">
+        <input type="text" class="table-search" id="searchConsultor" placeholder="Buscar consultor...">
+        <div class="table-filters">
+          <span class="filter-label">Coordenador:</span>
+          <button class="filter-pill active" data-coord="all">Todos</button>
+          <span id="coordFilters"></span>
+        </div>
+      </div>
+      <div style="overflow-x:auto;max-height:600px">
+        <table class="data-table" id="tableRetencao">
+          <thead>
+            <tr>
+              <th data-sort="consultor">Consultor</th>
+              <th data-sort="coord">Coord.</th>
+              <th class="num" data-sort="atend">Atendim.</th>
+              <th class="num" data-sort="resolub">Resolub.</th>
+              <th class="num" data-sort="tmr">TMR</th>
+              <th class="num" data-sort="retidos">Retidos</th>
+              <th class="num" data-sort="conv">Conversão</th>
+              <th class="num" data-sort="meta">Meta</th>
+              <th class="num" data-sort="ating">% Ating.</th>
+              <th class="num" data-sort="tend">Tendência</th>
+              <th class="num" data-sort="canc">Canc.</th>
+              <th class="num" data-sort="limite">Limite</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRetencao">
+            <tr><td colspan="12" class="state-msg">Carregando dados...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  Gran Cursos Online · Pós-Vendas · Painel Executivo · v1.0 Fase 1
+</footer>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div style="text-align:center">
+    <div class="loader"></div>
+    <div class="loader-text" id="loadingText">Carregando dados...</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — URLs dos CSVs publicados
+   ============================================================ */
+const SOURCES = {
+  retencaoCP: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRFJfdQ93Jy1VO0i-msmSfYd1jFnf9G0ZN3mvw7RcB47KBaHE8oiDMFg6dbUBYj26tR_0Ztr3wkvP7J/pub?gid=372048179&single=true&output=csv',
+  retencaoES: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRFJfdQ93Jy1VO0i-msmSfYd1jFnf9G0ZN3mvw7RcB47KBaHE8oiDMFg6dbUBYj26tR_0Ztr3wkvP7J/pub?gid=2107921538&single=true&output=csv',
+  renovacao: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQbgcnNjViNnf7tI96Y4SlBuWc8E9tV3TAWP0jKQ0OFxBsMj93cN7qpDmIPMANyg90WG0A2jolCiJBF/pub?gid=2004881031&single=true&output=csv',
+  rematricula: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQbgcnNjViNnf7tI96Y4SlBuWc8E9tV3TAWP0jKQ0OFxBsMj93cN7qpDmIPMANyg90WG0A2jolCiJBF/pub?gid=372048179&single=true&output=csv',
+  diario: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQbgcnNjViNnf7tI96Y4SlBuWc8E9tV3TAWP0jKQ0OFxBsMj93cN7qpDmIPMANyg90WG0A2jolCiJBF/pub?gid=599796105&single=true&output=csv',
+  regularizacao: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZJpa_qxEQ8S517DD0y0Qkv8sat7pNw814qT1xq86s3m4X-wmu3JGx_VTcFOAmse-4gchHpV8bfXr/pub?gid=1247281805&single=true&output=csv'
+};
+
+// Coordenadores (por regra de negócio — Priscila Souza na planilha vira Priscila Dias no painel)
+const COORD_COLORS = {
+  'Priscila Dias':'var(--teal)',
+  'Elton Noronha':'var(--moss)',
+  'Márcia Fernandes':'var(--pink)'
+};
+const COORD_REMAP_CP = { 'Priscila Souza':'Priscila Dias' }; // ajuste solicitado
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const STATE = {
+  retencaoCP: [],
+  retencaoES: [],
+  renovacao: null,
+  rematricula: null,
+  diario: null,
+  regularizacao: null,
+  currentBU: 'CP',
+  currentCoordFilter: 'all',
+  currentSort: {key:'ating',dir:'desc'},
+  charts: {}
+};
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+const parseNum = v => {
+  if(v===null||v===undefined||v==='') return 0;
+  if(typeof v==='number') return v;
+  let s = String(v).trim();
+  if(!s) return 0;
+  s = s.replace(/R\$\s?/g,'').replace(/\s/g,'');
+  // Detectar formato BR: 1.234.567,89
+  if(/,\d{1,2}$/.test(s)){
+    s = s.replace(/\./g,'').replace(',','.');
+  } else {
+    s = s.replace(/,/g,'');
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+};
+const parsePct = v => {
+  if(v===null||v===undefined||v==='') return 0;
+  let s = String(v).replace('%','').trim();
+  if(/,\d+$/.test(s)) s = s.replace(/\./g,'').replace(',','.');
+  const n = parseFloat(s);
+  if(isNaN(n)) return 0;
+  // Se estiver entre 0-1, multiplica por 100 (formato decimal)
+  return Math.abs(n) <= 1 && n !== 0 ? n*100 : n;
+};
+const fmtNum = (n,dec=0) => {
+  if(n===null||n===undefined||isNaN(n)) return '—';
+  return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+};
+const fmtPct = (n,dec=1) => {
+  if(n===null||n===undefined||isNaN(n)) return '—';
+  return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})+'%';
+};
+const fmtBRL = n => {
+  if(n===null||n===undefined||isNaN(n)) return 'R$ —';
+  // Valores executivos: sempre exibir o valor cheio em R$ no padrão brasileiro (sem centavos)
+  return 'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+};
+const fmtBRLFull = n => {
+  if(n===null||n===undefined||isNaN(n)) return 'R$ —';
+  return 'R$ '+fmtNum(n,2);
+};
+
+// Classe de performance com base em %
+const perfClass = pct => {
+  if(pct>=100) return 'good';
+  if(pct>=90) return 'warn';
+  if(pct>0) return 'bad';
+  return 'neutral';
+};
+
+/* ============================================================
+   FETCH CSV
+   ============================================================ */
+async function fetchCSV(url){
+  // Adiciona timestamp para bust de cache
+  const bustUrl = url + '&_t=' + Date.now();
+  const res = await fetch(bustUrl);
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const text = await res.text();
+  return new Promise((resolve,reject)=>{
+    Papa.parse(text,{
+      skipEmptyLines:false,
+      complete: r => resolve(r.data),
+      error: reject
+    });
+  });
+}
+
+/* ============================================================
+   PARSERS — cada CSV tem estrutura própria
+   ============================================================ */
+
+// --- RETENÇÃO (CP e ES) ---
+// Conforme instruções: colunas F=atendimentos, I=resolubilidade, J=TMR, O=retidos,
+// P=conversão, AW=meta, AY=tendência, AZ=%atingimento, BB=limite canc., BD=canc real, BH=taxa retenção
+// Nas planilhas os dados começam na linha 6 (índice 5), coluna do consultor é D
+// Mapeamento por letra de coluna:
+const COL = {
+  D:3, E:4, F:5, I:8, J:9, O:14, P:15,
+  AW:48, AY:50, AZ:51, BB:53, BD:55, BH:59
+};
+
+function parseRetencao(rows, bu){
+  // rows é array de arrays. Procuramos por linhas de consultor (coluna D preenchida com texto não-cabeçalho)
+  const consultores = [];
+  let gerencia = null;
+
+  // === TOTAIS CONSOLIDADOS DA LINHA 3 (índice 2) ===
+  // A planilha traz os totais agregados da gerência na linha 3.
+  // Colunas relevantes: M3 = Retidos (índice 12) | AR3 = Meta (índice 43)
+  // BC3 = Taxa de retenção oficial (índice 54)
+  const totalRow = rows[2] || [];
+  const totaisConsolidados = {
+    retidos:  parseNum(totalRow[12]),  // M3
+    meta:     parseNum(totalRow[43]),  // AR3
+    taxaRet:  parsePct(totalRow[54]),  // BC3 - Taxa de retenção oficial
+    tend:     parsePct(totalRow[45]),  // AT3 (tendência)
+    ating:    parsePct(totalRow[46]),  // AU3 (% atingimento meta)
+    atend:    parseNum(totalRow[5]),   // F3
+    resolv:   parseNum(totalRow[8]),   // I3
+    resolub:  parsePct(totalRow[8])    // I3 (alguns casos vem em %)
+  };
+
+  for(let i=0;i<rows.length;i++){
+    const row = rows[i];
+    if(!row || row.length < 6) continue;
+    const nome = (row[COL.D]||'').trim();
+    if(!nome) continue;
+    // Ignorar cabeçalhos / linhas de totais da própria planilha
+    const lower = nome.toLowerCase();
+    if(lower === 'consultor' || lower === 'gerência' || lower === 'gerencia') {
+      if(lower.startsWith('ger')){
+        gerencia = extractRow(row, bu);
+        gerencia._isGerencia = true;
+      }
+      continue;
+    }
+    // Linha de dados
+    const rec = extractRow(row, bu);
+    rec.consultor = nome;
+    // Coordenador: coluna E para CP, fixo para ES
+    if(bu==='CP'){
+      let coord = (row[COL.E]||'').trim();
+      if(COORD_REMAP_CP[coord]) coord = COORD_REMAP_CP[coord];
+      rec.coord = coord || '—';
+    } else {
+      rec.coord = 'Márcia Fernandes';
+    }
+    // Só aceita linha se tiver ao menos atendimentos OU retidos preenchidos
+    if(rec.atend > 0 || rec.retidos > 0 || rec.meta > 0){
+      consultores.push(rec);
+    }
+  }
+  return { consultores, gerencia, totaisConsolidados };
+}
+
+function extractRow(row, bu){
+  return {
+    atend:    parseNum(row[COL.F]),
+    resolub: parsePct(row[COL.I]),
+    tmr:     parseNum(row[COL.J]),
+    retidos: parseNum(row[COL.O]),
+    conv:    parsePct(row[COL.P]),
+    meta:    parseNum(row[COL.AW]),
+    tend:    parsePct(row[COL.AY]),
+    ating:   parsePct(row[COL.AZ]),
+    limite:  parseNum(row[COL.BB]),
+    canc:    parseNum(row[COL.BD]),
+    taxaRet: parsePct(row[COL.BH])
+  };
+}
+
+// --- RENOVAÇÃO ---
+// Totais consolidados da gerência estão na LINHA 17 (índice 16)
+// Colunas: F = Meta contratos | H = Realizado contratos | AQ = %Ating | AR = %Tend
+// AT = Meta receita | AV = Realizado receita | AZ = Tend receita | BA = %Ating receita real | BB = %Tend
+function parseRenovacao(rows){
+  // Linha 17 (índice 16) = totais da gerência
+  const totalRow = rows[16] || [];
+  if(!totalRow.length) return null;
+
+  return {
+    meta:     parseNum(totalRow[5]),   // F17
+    realizado:parseNum(totalRow[7]),   // H17
+    ating:    parsePct(totalRow[42]),  // AQ17
+    tend:     parsePct(totalRow[43]),  // AR17
+    metaRec:  parseNum(totalRow[45]),  // AT17 - Meta receita
+    realRec:  parseNum(totalRow[47]),  // AV17 - Realizado receita
+    atingRec: parsePct(totalRow[52]),  // BA17 - % Atingimento real
+    tendRec:  parsePct(totalRow[53])   // BB17 - % Tendência
+  };
+}
+
+// --- REMATRÍCULA ---
+// Totais consolidados da gerência estão na LINHA 12 (índice 11)
+// Colunas: F = Meta contratos | H = Realizado contratos | S = %Ating | T = %Tend
+// V = Meta receita | X = Realizado receita | AA = %Ating receita | AB = %Tend receita
+function parseRematricula(rows){
+  const totalRow = rows[11] || [];
+  if(!totalRow.length) return null;
+
+  return {
+    meta:     parseNum(totalRow[5]),   // F12
+    realizado:parseNum(totalRow[7]),   // H12
+    ating:    parsePct(totalRow[18]),  // S12
+    tend:     parsePct(totalRow[19]),  // T12
+    metaRec:  parseNum(totalRow[21]),  // V12 - Meta receita
+    realRec:  parseNum(totalRow[23]),  // X12 - Realizado receita
+    atingRec: parsePct(totalRow[26]),  // AA12 - % Atingimento
+    tendRec:  parsePct(totalRow[27])   // AB12 - % Tendência
+  };
+}
+
+// --- REGULARIZAÇÃO ---
+// Linha 5 (índice 4) da aba "Diário Novas Receitas" traz o consolidado do mês
+// Colunas: AC até CQ têm os dados da regularização
+// <30 dias: AE=Real (índ 30), AF=Tendência (31)
+// >30 dias: AK=Real (36), AL=Tendência (37) aprox
+// Observação: vamos pegar os totais do mês (linha 5) nas colunas principais
+function parseRegularizacao(rows){
+  if(!rows || rows.length < 5) return null;
+  // Linha 5 (índice 4) tem o totalizador mensal
+  const totalRow = rows[4];
+  if(!totalRow) return null;
+  // AC=28, AE=30, AK=36, AM=38
+  const less30 = parseNum(totalRow[30]);   // AE - Real < 30 dias
+  const more30 = parseNum(totalRow[36]);   // AK - Real > 30 dias aprox
+  const meta30less = parseNum(totalRow[29]); // AD - Meta
+  const meta30more = parseNum(totalRow[35]);
+  const total = less30 + more30;
+  return {
+    total,
+    less30,
+    more30,
+    metaTotal: meta30less + meta30more,
+    ating: (meta30less+meta30more) > 0 ? (total/(meta30less+meta30more))*100 : 0
+  };
+}
+
+/* ============================================================
+   LOAD
+   ============================================================ */
+async function loadAllData(){
+  const btn = document.getElementById('refreshBtn');
+  const overlay = document.getElementById('loadingOverlay');
+  const loadText = document.getElementById('loadingText');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  overlay.classList.add('active');
+
+  const steps = [
+    ['retencaoCP','Retenção CP'],
+    ['retencaoES','Retenção ES'],
+    ['renovacao','Renovação'],
+    ['rematricula','Rematrícula'],
+    ['regularizacao','Regularização']
+  ];
+
+  try{
+    loadText.textContent = 'Carregando Retenção CP...';
+    const cp = await fetchCSV(SOURCES.retencaoCP);
+    STATE.retencaoCP = parseRetencao(cp,'CP');
+
+    loadText.textContent = 'Carregando Retenção ES...';
+    const es = await fetchCSV(SOURCES.retencaoES);
+    STATE.retencaoES = parseRetencao(es,'ES');
+
+    loadText.textContent = 'Carregando Renovação...';
+    const ren = await fetchCSV(SOURCES.renovacao);
+    STATE.renovacao = parseRenovacao(ren);
+
+    loadText.textContent = 'Carregando Rematrícula...';
+    const rem = await fetchCSV(SOURCES.rematricula);
+    STATE.rematricula = parseRematricula(rem);
+
+    loadText.textContent = 'Carregando Regularização...';
+    const reg = await fetchCSV(SOURCES.regularizacao);
+    STATE.regularizacao = parseRegularizacao(reg);
+
+    const now = new Date();
+    document.getElementById('lastUpdate').textContent =
+      now.toLocaleDateString('pt-BR') + ' · ' + now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+
+    renderResumo();
+    renderRetencao();
+  } catch(err){
+    console.error(err);
+    alert('Erro ao carregar dados: '+err.message+'\n\nVerifique se os CSVs estão publicados e acessíveis.');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    overlay.classList.remove('active');
+  }
+}
+
+/* ============================================================
+   RENDER — RESUMO EXECUTIVO
+   ============================================================ */
+function renderResumo(){
+  // Para o Resumo Executivo, usamos os TOTAIS CONSOLIDADOS da linha 3 da planilha
+  // (mais preciso que somar consultor a consultor, pois a planilha já agrega)
+  const cpTot = STATE.retencaoCP.totaisConsolidados || {};
+  const esTot = STATE.retencaoES.totaisConsolidados || {};
+
+  // Agregados por consultor servem de fallback caso alguma célula consolidada esteja vazia
+  const cpAgg = aggregateRetencao(STATE.retencaoCP.consultores);
+  const esAgg = aggregateRetencao(STATE.retencaoES.consultores);
+
+  // Taxa de retenção oficial vem de BC3; se vazia, usa cálculo agregado
+  const cpTaxa = cpTot.taxaRet > 0 ? cpTot.taxaRet : cpAgg.taxaRet;
+  const esTaxa = esTot.taxaRet > 0 ? esTot.taxaRet : esAgg.taxaRet;
+
+  // KPI Retenção CP
+  setKPI('kpi-ret-cp', fmtPct(cpTaxa,1).replace('%',''), '%');
+  document.getElementById('kpi-ret-cp-detail').innerHTML =
+    `retidos: <strong>${fmtNum(cpTot.retidos || cpAgg.retidos)}</strong><span class="sep">·</span>meta: ${fmtNum(cpTot.meta || cpAgg.meta)}`;
+
+  // KPI Retenção ES (valores vindos da linha 3: M3 = Retidos, AR3 = Meta, BC3 = Taxa)
+  setKPI('kpi-ret-es', fmtPct(esTaxa,1).replace('%',''), '%');
+  document.getElementById('kpi-ret-es-detail').innerHTML =
+    `retidos: <strong>${fmtNum(esTot.retidos || esAgg.retidos)}</strong><span class="sep">·</span>meta: ${fmtNum(esTot.meta || esAgg.meta)}`;
+
+  // Renovação
+  const ren = STATE.renovacao;
+  if(ren){
+    setKPI('kpi-ren', fmtPct(ren.atingRec,1).replace('%',''), '%');
+    document.getElementById('kpi-ren-detail').innerHTML =
+      `${fmtBRL(ren.realRec)}<span class="sep">·</span>tend: ${fmtPct(ren.tendRec,0)}`;
+  }
+
+  // Rematrícula
+  const rem = STATE.rematricula;
+  if(rem){
+    setKPI('kpi-rem', fmtPct(rem.atingRec,1).replace('%',''), '%');
+    document.getElementById('kpi-rem-detail').innerHTML =
+      `${fmtBRL(rem.realRec)}<span class="sep">·</span>tend: ${fmtPct(rem.tendRec,0)}`;
+  }
+
+  // Regularização
+  const reg = STATE.regularizacao;
+  if(reg){
+    document.getElementById('kpi-reg').textContent = fmtBRL(reg.total);
+    document.getElementById('kpi-reg-detail').innerHTML =
+      `&lt;30d: ${fmtBRL(reg.less30)}<span class="sep">·</span>&gt;30d: ${fmtBRL(reg.more30)}`;
+  }
+
+  // Backoffice (mock — Fase 2 traz dados reais)
+  document.getElementById('kpi-bkf').textContent = 'Fase 2';
+  document.getElementById('kpi-bkf-detail').textContent = 'dados disponíveis na próxima fase';
+
+  // Alertas — usando tendências oficiais quando disponíveis
+  renderAlerts([
+    {label:'Retenção CP', tend:(cpTot.tend > 0 ? cpTot.tend : cpAgg.tendencia)},
+    {label:'Retenção ES', tend:(esTot.tend > 0 ? esTot.tend : esAgg.tendencia)},
+    {label:'Renovação (receita)', tend:ren?ren.tendRec:null},
+    {label:'Rematrícula (receita)', tend:rem?rem.tendRec:null}
+  ]);
+
+  // Gráficos — usa atingimentos oficiais consolidados
+  const cpParaGrafico = {
+    ating: cpTot.ating > 0 ? cpTot.ating : cpAgg.ating,
+    tendencia: cpTot.tend > 0 ? cpTot.tend : cpAgg.tendencia
+  };
+  const esParaGrafico = {
+    ating: esTot.ating > 0 ? esTot.ating : esAgg.ating,
+    tendencia: esTot.tend > 0 ? esTot.tend : esAgg.tendencia
+  };
+  renderChartAtingimento(cpParaGrafico, esParaGrafico, ren, rem);
+  renderChartReceita(ren, rem, reg);
+}
+
+function setKPI(id, value, unit){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = value + (unit ? `<span class="unit">${unit}</span>` : '');
+}
+
+function aggregateRetencao(consultores){
+  if(!consultores || !consultores.length){
+    return {atend:0,retidos:0,meta:0,taxaRet:0,canc:0,limite:0,tendencia:0,ating:0,resolub:0};
+  }
+  const atend = consultores.reduce((s,c)=>s+c.atend,0);
+  const retidos = consultores.reduce((s,c)=>s+c.retidos,0);
+  const meta = consultores.reduce((s,c)=>s+c.meta,0);
+  const canc = consultores.reduce((s,c)=>s+c.canc,0);
+  const limite = consultores.reduce((s,c)=>s+c.limite,0);
+  const resolvSum = consultores.reduce((s,c)=>s+c.atend*c.resolub,0);
+  const resolub = atend > 0 ? resolvSum/atend : 0;
+  // Taxa de retenção = retidos / (retidos + canc) — evita zerar se planilha não trouxer
+  const taxaRet = (retidos+canc) > 0 ? (retidos/(retidos+canc))*100 : 0;
+  const ating = meta > 0 ? (retidos/meta)*100 : 0;
+  // Tendência: média ponderada pela meta
+  const tendSum = consultores.reduce((s,c)=>s+c.tend*c.meta,0);
+  const tendencia = meta > 0 ? tendSum/meta : 0;
+  return {atend,retidos,meta,taxaRet,canc,limite,tendencia,ating,resolub};
+}
+
+function renderAlerts(items){
+  const list = document.getElementById('alertsList');
+  const alerts = items.filter(i => i.tend !== null && i.tend !== undefined && i.tend > 0 && i.tend < 90);
+  if(!alerts.length){
+    list.innerHTML = '<div class="alerts-empty">Nenhuma operação com tendência abaixo de 90%. Todas no rumo da meta.</div>';
+    document.getElementById('alertsBox').style.borderLeftColor = 'var(--teal)';
+    document.querySelector('.alerts-head').style.color = 'var(--teal)';
+    return;
+  }
+  document.getElementById('alertsBox').style.borderLeftColor = 'var(--red)';
+  document.querySelector('.alerts-head').style.color = 'var(--red)';
+  list.innerHTML = alerts.map(a => `
+    <div class="alert-item">
+      <div><strong>${a.label}</strong> — tendência de atingimento abaixo da meta</div>
+      <div class="alert-val">${fmtPct(a.tend,1)}</div>
+    </div>
+  `).join('');
+}
+
+function renderChartAtingimento(cp, es, ren, rem){
+  const ctx = document.getElementById('chartAtingimento');
+  if(STATE.charts.ating) STATE.charts.ating.destroy();
+  const labels = ['Retenção CP','Retenção ES','Renovação','Rematrícula'];
+  const real = [cp.ating||0, es.ating||0, ren?ren.atingRec:0, rem?rem.atingRec:0];
+  const tend = [cp.tendencia||0, es.tendencia||0, ren?ren.tendRec:0, rem?rem.tendRec:0];
+
+  STATE.charts.ating = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:'Atingimento real', data:real, backgroundColor:'#137d82', borderRadius:2, barThickness:22},
+        {label:'Tendência', data:tend, backgroundColor:'#caff39', borderRadius:2, barThickness:22}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom', labels:{font:{family:'Inter Tight',size:11},boxWidth:10,boxHeight:10,padding:14}},
+        tooltip:{callbacks:{label: c => c.dataset.label+': '+fmtPct(c.parsed.y,1)}}
+      },
+      scales:{
+        y:{beginAtZero:true, ticks:{callback:v=>v+'%',font:{family:'JetBrains Mono',size:10}}, grid:{color:'#f0eee5'}},
+        x:{ticks:{font:{family:'Inter Tight',size:11}}, grid:{display:false}}
+      }
+    }
+  });
+}
+
+function renderChartReceita(ren, rem, reg){
+  const ctx = document.getElementById('chartReceita');
+  if(STATE.charts.receita) STATE.charts.receita.destroy();
+  const data = [
+    {label:'Renovação', val: ren?ren.realRec:0, color:'#F255CE'},
+    {label:'Rematrícula', val: rem?rem.realRec:0, color:'#6ca30b'},
+    {label:'Regularização', val: reg?reg.total:0, color:'#ab6d61'}
+  ];
+  STATE.charts.receita = new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:data.map(d=>d.label),
+      datasets:[{data:data.map(d=>d.val), backgroundColor:data.map(d=>d.color), borderWidth:2, borderColor:'#fff'}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'62%',
+      plugins:{
+        legend:{position:'bottom', labels:{font:{family:'Inter Tight',size:11},boxWidth:10,boxHeight:10,padding:14}},
+        tooltip:{callbacks:{label: c => c.label+': '+fmtBRLFull(c.parsed)}}
+      }
+    }
+  });
+}
+
+/* ============================================================
+   RENDER — RETENÇÃO
+   ============================================================ */
+function renderRetencao(){
+  const data = STATE.currentBU === 'CP' ? STATE.retencaoCP : STATE.retencaoES;
+  if(!data || !data.consultores) return;
+  const agg = aggregateRetencao(data.consultores);
+
+  // KPIs
+  setKPI('ret-taxa', fmtPct(agg.taxaRet,1).replace('%',''), '%');
+  setKPI('ret-retidos', fmtNum(agg.retidos));
+  document.getElementById('ret-retidos-detail').textContent = 'meta: '+fmtNum(agg.meta);
+  setKPI('ret-ating', fmtPct(agg.ating,1).replace('%',''), '%');
+  document.getElementById('ret-ating-detail').textContent = 'tendência: '+fmtPct(agg.tendencia,1);
+  setKPI('ret-canc', fmtNum(agg.canc));
+  document.getElementById('ret-canc-detail').textContent = 'limite: '+fmtNum(agg.limite);
+  setKPI('ret-atend', fmtNum(agg.atend));
+  document.getElementById('ret-atend-detail').textContent = 'resolub.: '+fmtPct(agg.resolub,1);
+
+  renderCoordCards(data.consultores);
+  renderCoordFilters(data.consultores);
+  renderTableRetencao(data.consultores);
+}
+
+function renderCoordCards(consultores){
+  // Agrupar por coordenador
+  const groups = {};
+  consultores.forEach(c => {
+    if(!groups[c.coord]) groups[c.coord] = [];
+    groups[c.coord].push(c);
+  });
+  const grid = document.getElementById('coordGrid');
+  grid.innerHTML = Object.keys(groups).map(coord => {
+    const g = groups[coord];
+    const agg = aggregateRetencao(g);
+    const color = COORD_COLORS[coord] || 'var(--teal)';
+    return `
+      <div class="coord-card" style="--coord-color:${color}">
+        <div class="coord-name">${coord}</div>
+        <div class="coord-role">${g.length} consultores · ${STATE.currentBU}</div>
+        <div class="coord-stats">
+          <div class="coord-stat">
+            <div class="coord-stat-label">Retidos</div>
+            <div class="coord-stat-value">${fmtNum(agg.retidos)}</div>
+          </div>
+          <div class="coord-stat">
+            <div class="coord-stat-label">% Ating.</div>
+            <div class="coord-stat-value">${fmtPct(agg.ating,0)}</div>
+          </div>
+          <div class="coord-stat">
+            <div class="coord-stat-label">Tendência</div>
+            <div class="coord-stat-value">${fmtPct(agg.tendencia,0)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCoordFilters(consultores){
+  const coords = [...new Set(consultores.map(c=>c.coord))];
+  const cont = document.getElementById('coordFilters');
+  cont.innerHTML = coords.map(c =>
+    `<button class="filter-pill" data-coord="${c}">${c}</button>`
+  ).join('');
+  cont.querySelectorAll('.filter-pill').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      STATE.currentCoordFilter = btn.dataset.coord;
+      renderTableRetencao(consultores);
+    };
+  });
+  // "Todos"
+  const allBtn = document.querySelector('.filter-pill[data-coord="all"]');
+  if(allBtn){
+    allBtn.onclick = () => {
+      document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+      allBtn.classList.add('active');
+      STATE.currentCoordFilter = 'all';
+      renderTableRetencao(consultores);
+    };
+  }
+}
+
+function renderTableRetencao(consultores){
+  const tbody = document.getElementById('tbodyRetencao');
+  const search = (document.getElementById('searchConsultor').value||'').toLowerCase();
+  let filtered = consultores;
+  if(STATE.currentCoordFilter !== 'all'){
+    filtered = filtered.filter(c => c.coord === STATE.currentCoordFilter);
+  }
+  if(search){
+    filtered = filtered.filter(c => c.consultor.toLowerCase().includes(search));
+  }
+  // Sort
+  const {key,dir} = STATE.currentSort;
+  filtered = [...filtered].sort((a,b)=>{
+    let va = a[key], vb = b[key];
+    if(typeof va === 'string') return dir==='asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    return dir==='asc' ? (va-vb) : (vb-va);
+  });
+
+  if(!filtered.length){
+    tbody.innerHTML = '<tr><td colspan="12" class="state-msg">Nenhum consultor encontrado com esses filtros.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(c => `
+    <tr>
+      <td class="consultor-name">${c.consultor}</td>
+      <td><span class="coord-tag">${c.coord}</span></td>
+      <td class="num">${fmtNum(c.atend)}</td>
+      <td class="num">${fmtPct(c.resolub,1)}</td>
+      <td class="num">${fmtNum(c.tmr,1)}</td>
+      <td class="num">${fmtNum(c.retidos)}</td>
+      <td class="num">${fmtPct(c.conv,1)}</td>
+      <td class="num">${fmtNum(c.meta)}</td>
+      <td class="num"><span class="perf ${perfClass(c.ating)}">${fmtPct(c.ating,0)}</span></td>
+      <td class="num"><span class="perf ${perfClass(c.tend)}">${fmtPct(c.tend,0)}</span></td>
+      <td class="num">${fmtNum(c.canc)}</td>
+      <td class="num">${fmtNum(c.limite)}</td>
+    </tr>
+  `).join('');
+
+  // Atualizar visual do sort
+  document.querySelectorAll('#tableRetencao thead th').forEach(th => {
+    th.classList.remove('sorted','sorted-asc');
+    if(th.dataset.sort === key){
+      th.classList.add(dir==='desc' ? 'sorted' : 'sorted-asc');
+    }
+  });
+}
+
+/* ============================================================
+   EVENT BINDINGS
+   ============================================================ */
+// Tabs
+document.querySelectorAll('.tab:not(.disabled)').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+tab.dataset.view).classList.add('active');
+  };
+});
+
+// BU switcher
+document.querySelectorAll('.bu-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.bu-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    STATE.currentBU = btn.dataset.bu;
+    STATE.currentCoordFilter = 'all';
+    renderRetencao();
+  };
+});
+
+// Search
+document.getElementById('searchConsultor').oninput = () => {
+  const data = STATE.currentBU === 'CP' ? STATE.retencaoCP : STATE.retencaoES;
+  if(data && data.consultores) renderTableRetencao(data.consultores);
+};
+
+// Sort
+document.querySelectorAll('#tableRetencao thead th').forEach(th => {
+  th.onclick = () => {
+    const key = th.dataset.sort;
+    if(STATE.currentSort.key === key){
+      STATE.currentSort.dir = STATE.currentSort.dir === 'desc' ? 'asc' : 'desc';
+    } else {
+      STATE.currentSort.key = key;
+      STATE.currentSort.dir = 'desc';
+    }
+    const data = STATE.currentBU === 'CP' ? STATE.retencaoCP : STATE.retencaoES;
+    if(data && data.consultores) renderTableRetencao(data.consultores);
+  };
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+loadAllData();
+</script>
+</body>
+</html>
